@@ -1,0 +1,8 @@
+{
+  "overrides": {
+    "rpi4b": "tier1",
+    "rock64": "tier1",
+    "odroidc2": "tier1",
+    "rpi5b": "tier1"
+  }
+}

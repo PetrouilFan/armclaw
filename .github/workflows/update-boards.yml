@@ -1,0 +1,30 @@
+name: Refresh board matrix
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: [self-hosted, armclaw]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regenerate boards.json
+        run: |
+          docker run --rm -v $PWD:/armclaw \
+            -v /opt/armbian/build:/opt/armbian/build \
+            armclaw-builder \
+            bash -c "
+              /armclaw/scripts/discover-boards.sh && \
+              /armclaw/scripts/classify-boards.sh
+            "
+
+      - name: Commit updated boards.json
+        run: |
+          git config user.email "pfanioudakis@gmail.com"
+          git config user.name "Armclaw Bot"
+          git add manifests/boards.json .github/board-matrix.json
+          git diff --cached --quiet || git commit -m "chore: refresh board matrix"
+          git push

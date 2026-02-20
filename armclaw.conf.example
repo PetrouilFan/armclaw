@@ -1,0 +1,26 @@
+# Armclaw Configuration Example
+# Copy this file to armclaw.conf and customize
+
+# Armbian build directory
+ARMBIAN_DIR="/opt/armbian/build"
+
+# Cache directories
+ALARM_CACHE_DIR="/cache/armclaw/rootfs"
+ARMBIAN_DEB_CACHE="/cache/armclaw/armbian-debs"
+
+# Working directories
+WORK_DIR="/armclaw/work"
+OUTPUT_DIR="/armclaw/output"
+MANIFESTS_DIR="/armclaw/manifests"
+
+# GitHub Configuration
+GITHUB_API="https://api.github.com"
+GITHUB_OWNER="PetrouilFan"
+GITHUB_REPO="armclaw"
+
+# Build options
+ARMCLAW_FORCE=0
+ARMCLAW_INCLUDE_TVBOX=0
+
+# ALARM mirror (optional - defaults to official Arch Linux ARM)
+# ALARM_BASE_URL="http://os.archlinuxarm.org/os"

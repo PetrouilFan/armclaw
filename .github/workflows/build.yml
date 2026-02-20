@@ -1,0 +1,62 @@
+name: Armclaw build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      board:
+        description: 'Single board override (leave empty for full matrix)'
+        required: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, armclaw]
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        board: ${{ fromJson(vars.ARMCLAW_BOARD_MATRIX) }}
+
+    env:
+      BOARD: ${{ matrix.board }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ARMBIAN_DIR: /opt/armbian/build
+
+    steps:
+      - name: Checkout Armclaw
+        uses: actions/checkout@v4
+
+      - name: Restore artifact cache
+        uses: actions/cache@v4
+        with:
+          path: /cache/armclaw
+          key: armclaw-${{ matrix.board }}-${{ hashFiles('manifests/boards.json') }}
+          restore-keys: |
+            armclaw-${{ matrix.board }}-
+            armclaw-
+
+      - name: Build image
+        run: |
+          docker build -t armclaw-builder docker/
+          docker run --rm --privileged \
+            -v /dev:/dev \
+            -v $PWD:/armclaw \
+            -v /cache/armclaw:/cache/armclaw \
+            -v /opt/armbian/build:/opt/armbian/build \
+            -e BOARD="${BOARD}" \
+            armclaw-builder \
+            /armclaw/scripts/armclaw-build.sh "${BOARD}"
+
+      - name: Publish to GitHub release
+        if: success() && github.ref_type == 'tag'
+        run: |
+          docker run --rm \
+            -v $PWD:/armclaw \
+            -e GITHUB_TOKEN="${GITHUB_TOKEN}" \
+            armclaw-builder \
+            /armclaw/scripts/publish-release.sh \
+              "${BOARD}" "${GITHUB_REF_NAME}" "${GITHUB_TOKEN}"

@@ -1,0 +1,8 @@
+setenv bootargs "console=@CONSOLE@ root=@ROOT_UUID@ rootfstype=ext4 rw @EXTRA_APPEND@"
+
+@PRELOAD_DTB@
+
+load @DEVICE@ @KERNEL_LOAD_ADDR@ /boot/@KERNEL@
+load @DEVICE@ @INITRD_LOAD_ADDR@ /boot/@INITRD@
+
+bootz @KERNEL_LOAD_ADDR@ @INITRD_LOAD_ADDR@ @DTB_ADDR@
